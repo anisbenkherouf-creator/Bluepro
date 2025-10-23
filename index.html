@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BluePro CRM - Gestion des Prospects Médicaux</title>
+    <style>
+        :root {
+            --primary-color: #0066CC;
+            --secondary-color: #004A99;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-color: #dee2e6;
+            --shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            --shadow-lg: 0 1rem 3rem rgba(0, 0, 0, 0.175);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .nav-tab {
+            background: none;
+            border: none;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .nav-tab:hover {
+            background-color: #f8f9fa;
+        }
+
+        .nav-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+            background-color: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 2rem 0;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card h3 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card p {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            padding: 1rem 1.5rem;
+            background: #f8f9fa;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            gap: 0.5rem;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--secondary-color);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #c82333;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--dark-color);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background: var(--light-color);
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6c757d;
+            padding: 0;
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .prospect-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .prospect-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .prospect-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .prospect-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .prospect-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .prospect-specialty {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .priority-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .priority-haute {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .priority-moyenne {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .priority-basse {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-a-appeler {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-contact-etabli {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-interesse {
+            background: #e8f5e8;
+            color: #388e3c;
+        }
+
+        .status-a-rappeler {
+            background: #fff8e1;
+            color: #f9a825;
+        }
+
+        .status-pas-interesse {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+
+        .prospect-details {
+            margin: 1rem 0;
+        }
+
+        .prospect-detail {
+            display: flex;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .detail-label {
+            font-weight: 500;
+            width: 80px;
+            color: #6c757d;
+        }
+
+        .prospect-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .call-item {
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .call-item:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .call-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .call-prospect {
+            font-weight: 600;
+            color: var(--primary-color);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .call-date {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .call-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .call-detail {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.9rem;
+        }
+
+        .call-detail-label {
+            font-weight: 500;
+            color: #6c757d;
+            margin-bottom: 0.25rem;
+        }
+
+        .call-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .search-bar {
+            margin-bottom: 1rem;
+        }
+
+        .toast {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            padding: 1rem 1.5rem;
+            z-index: 2000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .toast-error {
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .toast-warning {
+            border-left: 4px solid var(--warning-color);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .prospect-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .call-details {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 1rem;
+            }
+
+            .prospect-actions,
+            .call-actions {
+                flex-direction: column;
+            }
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .error-text {
+            color: var(--danger-color);
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+
+        .required {
+            color: var(--danger-color);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .table th,
+        .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>💙 BluePro CRM - Gestion des Prospects Médicaux</h1>
+        </div>
+    </div>
+
+    <nav>
+        <ul class="nav-tabs">
+            <li><button class="nav-tab active" onclick="showTab('dashboard')">📊 Tableau de Bord</button></li>
+            <li><button class="nav-tab" onclick="showTab('prospects')">👥 Prospects</button></li>
+            <li><button class="nav-tab" onclick="showTab('calls')">📞 Appels</button></li>
+            <li><button class="nav-tab" onclick="showTab('reminders')">⏰ Rappels</button></li>
+            <li><button class="nav-tab" onclick="showTab('objections')">❓ Objections</button></li>
+            <li><button class="nav-tab" onclick="showTab('guide')">📚 Guide</button></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-grid">
+                <div class="stat-card" onclick="filterProspects('all')" style="border-left: 4px solid var(--primary-color);">
+                    <h3 id="total-prospects">0</h3>
+                    <p>Total Prospects</p>
+                </div>
+                <div class="stat-card" onclick="filterProspects('interesse')" style="border-left: 4px solid var(--success-color);">
+                    <h3 id="interested-prospects">0</h3>
+                    <p>Prospects Intéressés</p>
+                </div>
+                <div class="stat-card" onclick="filterProspects('a-rappeler')" style="border-left: 4px solid var(--warning-color);">
+                    <h3 id="callback-prospects">0</h3>
+                    <p>À Rappeler</p>
+                </div>
+                <div class="stat-card" onclick="showCallsToday()" style="border-left: 4px solid var(--secondary-color);">
+                    <h3 id="calls-today">0</h3>
+                    <p>Appels Aujourd'hui</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>Activité Récente</h3>
+                </div>
+                <div class="card-body">
+                    <div id="recent-activity">Chargement...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prospects Tab -->
+        <div id="prospects" class="tab-content">
+            <div class="filters">
+                <div class="search-bar">
+                    <input type="text" class="form-control" id="prospect-search" placeholder="🔍 Rechercher un prospect..." onkeyup="searchProspects()">
+                </div>
+                <div class="filters-grid">
+                    <div class="form-group">
+                        <label class="form-label">Statut</label>
+                        <select class="form-control" id="status-filter" onchange="filterProspects()">
+                            <option value="all">Tous les statuts</option>
+                            <option value="a-appeler">À appeler</option>
+                            <option value="contact-etabli">Contact établi</option>
+                            <option value="interesse">Intéressé</option>
+                            <option value="a-rappeler">À rappeler</option>
+                            <option value="pas-interesse">Pas intéressé</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priorité</label>
+                        <select class="form-control" id="priority-filter" onchange="filterProspects()">
+                            <option value="all">Toutes les priorités</option>
+                            <option value="haute">Haute</option>
+                            <option value="moyenne">Moyenne</option>
+                            <option value="basse">Basse</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Spécialité</label>
+                        <select class="form-control" id="specialty-filter" onchange="filterProspects()">
+                            <option value="all">Toutes les spécialités</option>
+                            <option value="medecin-du-sommeil">Médecin du sommeil</option>
+                            <option value="pneumologue">Pneumologue</option>
+                            <option value="orl">ORL</option>
+                            <option value="chirurgien-dentiste">Chirurgien-dentiste</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-primary" onclick="openNewProspectModal()">➕ Nouveau Prospect</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="prospects-list" class="prospect-grid">
+                <!-- Prospects will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Calls Tab -->
+        <div id="calls" class="tab-content">
+            <div class="card-header">
+                <div class="filters">
+                    <div class="search-bar">
+                        <input type="text" class="form-control" id="call-search" placeholder="🔍 Rechercher un appel..." onkeyup="searchCalls()">
+                    </div>
+                    <div class="filters-grid">
+                        <div class="form-group">
+                            <label class="form-label">Résultat</label>
+                            <select class="form-control" id="result-filter" onchange="filterCalls()">
+                                <option value="all">Tous les résultats</option>
+                                <option value="pas-de-reponse">Pas de réponse</option>
+                                <option value="rappel-programme">Rappel programmé</option>
+                                <option value="rdv-fixe">RDV fixé</option>
+                                <option value="pas-interesse">Pas intéressé</option>
+                                <option value="a-rappeler">À rappeler</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <button class="btn btn-primary" onclick="openNewCallModal()">➕ Nouvel Appel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="calls-list">
+                <!-- Calls will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Reminders Tab -->
+        <div id="reminders" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3>📅 Rappels Programmés</h3>
+                </div>
+                <div class="card-body">
+                    <div id="reminders-list">
+                        <!-- Reminders will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Objections Tab -->
+        <div id="objections" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3>❓ Gestion des Objections</h3>
+                </div>
+                <div class="card-body">
+                    <div class="prospect-grid">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4>"Je n'ai pas le temps"</h4>
+                                <p><strong>Réponse :</strong> "Je comprends parfaitement, c'est justement pour cela que notre solution est conçue pour s'intégrer facilement dans votre pratique quotidienne. Puis-je vous expliquer en 2 minutes comment cela peut vous faire gagner du temps ?"</p>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <h4>"C'est trop cher"</h4>
+                                <p><strong>Réponse :</strong> "Je comprends votre préoccupation. Regardons ensemble le retour sur investissement : avec le nombre de patients que vous traitez, l'amortissement se fait généralement en quelques mois. De plus, nous proposons des solutions de financement adaptées."</p>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <h4>"J'ai déjà une solution"</h4>
+                                <p><strong>Réponse :</strong> "C'est une excellente chose que vous vous préoccupiez déjà de vos patients apnéiques. Puis-je vous demander quelle solution vous utilisez actuellement ? Notre approche pourrait peut-être la compléter ou l'améliorer."</p>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <h4>"Je dois réfléchir"</h4>
+                                <p><strong>Réponse :</strong> "Bien sûr, c'est une décision importante. Puis-je vous demander quels sont les points sur lesquels vous souhaitez réfléchir ? Peut-être puis-je vous apporter des éléments complémentaires ?"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guide Tab -->
+        <div id="guide" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3>📚 Guide des Meilleures Pratiques</h3>
+                </div>
+                <div class="card-body">
+                    <div class="prospect-grid">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4>🎯 Préparation de l'appel</h4>
+                                <ul>
+                                    <li>Rechercher le profil du médecin</li>
+                                    <li>Vérifier sa spécialité et son lieu d'exercice</li>
+                                    <li>Préparer 2-3 questions personnalisées</li>
+                                    <li>Avoir les documents de présentation prêts</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <h4>📞 Techniques d'approche</h4>
+                                <ul>
+                                    <li>Se présenter clairement et rapidement</li>
+                                    <li>Mentionner l'objet de l'appel dès le début</li>
+                                    <li>Adapter le discours à la spécialité</li>
+                                    <li>Écouter activement et prendre des notes</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <h4>✅ Suivi et relance</h4>
+                                <ul>
+                                    <li>Enregistrer immédiatement les informations</li>
+                                    <li>Programmer les rappels nécessaires</li>
+                                    <li>Envoyer la documentation promise</li>
+                                    <li>Maintenir un contact régulier mais respectueux</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <h4>📊 Mesure de performance</h4>
+                                <ul>
+                                    <li>Analyser le taux de conversion</li>
+                                    <li>Identifier les meilleures approches</li>
+                                    <li>Optimiser les créneaux d'appel</li>
+                                    <li>Faire un bilan hebdomadaire</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Prospect Details/Edit -->
+    <div id="prospect-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="prospect-modal-title">Détails du Prospect</h2>
+                <button class="modal-close" onclick="closeProspectModal()">×</button>
+            </div>
+            <form id="prospect-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Nom <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="prospect-nom" required>
+                        <div class="error-text" id="nom-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Prénom <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="prospect-prenom" required>
+                        <div class="error-text" id="prenom-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Spécialité <span class="required">*</span></label>
+                        <select class="form-control" id="prospect-specialite" required>
+                            <option value="">Sélectionner une spécialité</option>
+                            <option value="Médecin du sommeil">Médecin du sommeil</option>
+                            <option value="Pneumologue">Pneumologue</option>
+                            <option value="ORL">ORL</option>
+                            <option value="Chirurgien-dentiste">Chirurgien-dentiste</option>
+                        </select>
+                        <div class="error-text" id="specialite-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Téléphone</label>
+                        <input type="tel" class="form-control" id="prospect-telephone">
+                        <div class="error-text" id="telephone-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="prospect-email">
+                        <div class="error-text" id="email-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ville</label>
+                        <input type="text" class="form-control" id="prospect-ville">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priorité</label>
+                        <select class="form-control" id="prospect-priorite">
+                            <option value="Basse">Basse</option>
+                            <option value="Moyenne">Moyenne</option>
+                            <option value="Haute">Haute</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Statut</label>
+                        <select class="form-control" id="prospect-statut">
+                            <option value="À appeler">À appeler</option>
+                            <option value="Contact établi">Contact établi</option>
+                            <option value="Intéressé">Intéressé</option>
+                            <option value="À rappeler">À rappeler</option>
+                            <option value="Pas intéressé">Pas intéressé</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-control" id="prospect-notes" rows="4" placeholder="Informations complémentaires..."></textarea>
+                    </div>
+
+                    <div id="prospect-calls" style="margin-top: 2rem;">
+                        <h4>Appels associés</h4>
+                        <div id="prospect-calls-list"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" id="delete-prospect-btn" onclick="deleteProspect()" style="display: none;">🗑️ Supprimer</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeProspectModal()">Annuler</button>
+                    <button type="submit" class="btn btn-success" id="save-prospect-btn">💾 Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Call Details/Edit -->
+    <div id="call-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="call-modal-title">Détails de l'Appel</h2>
+                <button class="modal-close" onclick="closeCallModal()">×</button>
+            </div>
+            <form id="call-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Prospect <span class="required">*</span></label>
+                        <select class="form-control" id="call-prospect" required>
+                            <option value="">Sélectionner un prospect</option>
+                        </select>
+                        <div class="error-text" id="call-prospect-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date et Heure <span class="required">*</span></label>
+                        <input type="datetime-local" class="form-control" id="call-date" required>
+                        <div class="error-text" id="call-date-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Durée (minutes)</label>
+                        <input type="number" class="form-control" id="call-duree" min="0" max="120">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Résultat</label>
+                        <select class="form-control" id="call-resultat">
+                            <option value="Pas de réponse">Pas de réponse</option>
+                            <option value="Rappel programmé">Rappel programmé</option>
+                            <option value="RDV fixé">RDV fixé</option>
+                            <option value="Pas intéressé">Pas intéressé</option>
+                            <option value="À rappeler">À rappeler</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Niveau d'Intérêt</label>
+                        <select class="form-control" id="call-niveau">
+                            <option value="Non applicable">Non applicable</option>
+                            <option value="Faible">Faible</option>
+                            <option value="Moyen">Moyen</option>
+                            <option value="Fort">Fort</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-control" id="call-notes" rows="4" placeholder="Notes sur l'appel..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" id="delete-call-btn" onclick="deleteCall()" style="display: none;">🗑️ Supprimer</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeCallModal()">Annuler</button>
+                    <button type="submit" class="btn btn-success" id="save-call-btn">💾 Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast">
+        <div id="toast-message"></div>
+    </div>
+
+    <script>
+        // Application State
+        let currentProspectId = null;
+        let currentCallId = null;
+        let prospects = [];
+        let calls = [];
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSampleData();
+            loadData();
+            updateDashboard();
+            loadProspects();
+            loadCalls();
+            loadReminders();
+            updateRecentActivity();
+
+            // Set up form handlers
+            document.getElementById('prospect-form').addEventListener('submit', handleProspectSave);
+            document.getElementById('call-form').addEventListener('submit', handleCallSave);
+
+            // Set up keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeProspectModal();
+                    closeCallModal();
+                }
+            });
+
+            // Close modals when clicking outside
+            document.getElementById('prospect-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeProspectModal();
+                }
+            });
+
+            document.getElementById('call-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeCallModal();
+                }
+            });
+        });
+
+        // Sample Data for Testing
+        function loadSampleData() {
+            // Initialize with sample data if arrays are empty
+            if (prospects.length === 0) {
+                prospects = [
+                    {
+                        id: 1,
+                        nom: "Dupont",
+                        prenom: "Marie",
+                        specialite: "Médecin du sommeil",
+                        telephone: "01 42 33 44 55",
+                        email: "marie.dupont@example.fr",
+                        ville: "Paris",
+                        priorite: "Haute",
+                        statut: "Intéressé",
+                        notes: "Très intéressée par le produit, pratique privée",
+                        created: "2025-10-15T10:00:00",
+                        modified: "2025-10-22T14:30:00"
+                    },
+                    {
+                        id: 2,
+                        nom: "Martin",
+                        prenom: "Jean",
+                        specialite: "Pneumologue",
+                        telephone: "04 91 22 33 44",
+                        email: "j.martin@clinic.fr",
+                        ville: "Marseille",
+                        priorite: "Moyenne",
+                        statut: "À rappeler",
+                        notes: "Demande plus d'informations sur le remboursement",
+                        created: "2025-10-16T09:00:00",
+                        modified: "2025-10-20T16:00:00"
+                    },
+                    {
+                        id: 3,
+                        nom: "Bernard",
+                        prenom: "Sophie",
+                        specialite: "ORL",
+                        telephone: "05 56 78 90 12",
+                        email: "s.bernard@hopital.fr",
+                        ville: "Bordeaux",
+                        priorite: "Basse",
+                        statut: "À appeler",
+                        notes: "",
+                        created: "2025-10-18T11:00:00",
+                        modified: "2025-10-18T11:00:00"
+                    }
+                ];
+            }
+
+            if (calls.length === 0) {
+                calls = [
+                    {
+                        id: 1,
+                        prospectId: 1,
+                        date: "2025-10-22T14:30:00",
+                        duree: 15,
+                        resultat: "Intéressé",
+                        niveau: "Fort",
+                        notes: "Souhaite recevoir documentation"
+                    },
+                    {
+                        id: 2,
+                        prospectId: 2,
+                        date: "2025-10-20T16:00:00",
+                        duree: 8,
+                        resultat: "Rappel programmé",
+                        niveau: "Moyen",
+                        notes: "Rappeler la semaine prochaine"
+                    }
+                ];
+            }
+        }
+
+        // Data Management - Using in-memory storage
+        function loadData() {
+            // Data is already loaded in memory, no need for external storage
+            // This function is kept for compatibility but does nothing
+        }
+
+        function saveData() {
+            // Data is automatically saved in memory
+            // In a real application, this would sync with a backend
+            console.log('Data saved in memory:', { prospects: prospects.length, calls: calls.length });
+        }
+
+        function generateId() {
+            return Math.max(...prospects.map(p => p.id || 0), ...calls.map(c => c.id || 0), 0) + 1;
+        }
+
+        // Navigation
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active from all nav buttons
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Refresh data if needed
+            if (tabName === 'prospects') {
+                loadProspects();
+            } else if (tabName === 'calls') {
+                loadCalls();
+            } else if (tabName === 'reminders') {
+                loadReminders();
+            } else if (tabName === 'dashboard') {
+                updateDashboard();
+                updateRecentActivity();
+            }
+        }
+
+        // Dashboard Functions
+        function updateDashboard() {
+            const totalProspects = prospects.length;
+            const interestedProspects = prospects.filter(p => p.statut === 'Intéressé').length;
+            const callbackProspects = prospects.filter(p => p.statut === 'À rappeler').length;
+            
+            const today = new Date().toDateString();
+            const callsToday = calls.filter(c => new Date(c.date).toDateString() === today).length;
+            
+            document.getElementById('total-prospects').textContent = totalProspects;
+            document.getElementById('interested-prospects').textContent = interestedProspects;
+            document.getElementById('callback-prospects').textContent = callbackProspects;
+            document.getElementById('calls-today').textContent = callsToday;
+        }
+
+        function updateRecentActivity() {
+            const recentItems = [];
+            
+            // Add recent prospects
+            prospects.slice(-5).forEach(p => {
+                recentItems.push({
+                    type: 'prospect',
+                    date: new Date(p.modified || p.created),
+                    text: `Prospect ajouté/modifié: ${p.prenom} ${p.nom} (${p.specialite})`
+                });
+            });
+            
+            // Add recent calls
+            calls.slice(-5).forEach(c => {
+                const prospect = prospects.find(p => p.id === c.prospectId);
+                const prospectName = prospect ? `${prospect.prenom} ${prospect.nom}` : 'Prospect inconnu';
+                recentItems.push({
+                    type: 'call',
+                    date: new Date(c.date),
+                    text: `Appel avec ${prospectName} - ${c.resultat}`
+                });
+            });
+            
+            // Sort by date (most recent first)
+            recentItems.sort((a, b) => b.date - a.date);
+            
+            const activityHtml = recentItems.slice(0, 10).map(item => {
+                const icon = item.type === 'prospect' ? '👥' : '📞';
+                const timeAgo = getTimeAgo(item.date);
+                return `<div style="display: flex; align-items: center; margin-bottom: 0.5rem;"><span style="margin-right: 0.5rem;">${icon}</span><span style="flex: 1;">${item.text}</span><small style="color: #6c757d;">${timeAgo}</small></div>`;
+            }).join('');
+            
+            document.getElementById('recent-activity').innerHTML = activityHtml || 'Aucune activité récente';
+        }
+
+        function getTimeAgo(date) {
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMins / 60);
+            const diffDays = Math.floor(diffHours / 24);
+            
+            if (diffMins < 60) {
+                return `Il y a ${diffMins} min`;
+            } else if (diffHours < 24) {
+                return `Il y a ${diffHours}h`;
+            } else {
+                return `Il y a ${diffDays} jour${diffDays > 1 ? 's' : ''}`;
+            }
+        }
+
+        // Prospect Functions
+        function loadProspects() {
+            const searchTerm = document.getElementById('prospect-search').value.toLowerCase();
+            const statusFilter = document.getElementById('status-filter').value;
+            const priorityFilter = document.getElementById('priority-filter').value;
+            const specialtyFilter = document.getElementById('specialty-filter').value;
+            
+            let filteredProspects = prospects.filter(prospect => {
+                const matchesSearch = !searchTerm || 
+                    prospect.nom.toLowerCase().includes(searchTerm) ||
+                    prospect.prenom.toLowerCase().includes(searchTerm) ||
+                    prospect.ville.toLowerCase().includes(searchTerm) ||
+                    prospect.email.toLowerCase().includes(searchTerm);
+                    
+                const matchesStatus = statusFilter === 'all' || 
+                    prospect.statut.toLowerCase().replace(/[\s']/g, '-') === statusFilter;
+                    
+                const matchesPriority = priorityFilter === 'all' || 
+                    prospect.priorite.toLowerCase() === priorityFilter;
+                    
+                const matchesSpecialty = specialtyFilter === 'all' || 
+                    prospect.specialite.toLowerCase().replace(/[\s-]/g, '-') === specialtyFilter;
+                
+                return matchesSearch && matchesStatus && matchesPriority && matchesSpecialty;
+            });
+            
+            const prospectsHtml = filteredProspects.map(prospect => `
+                <div class="prospect-card">
+                    <div class="prospect-header">
+                        <div>
+                            <div class="prospect-name">${prospect.prenom} ${prospect.nom}</div>
+                            <div class="prospect-specialty">${prospect.specialite}</div>
+                        </div>
+                        <div>
+                            <div class="priority-badge priority-${prospect.priorite.toLowerCase()}">${prospect.priorite}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="status-badge status-${prospect.statut.toLowerCase().replace(/[\s']/g, '-')}">${prospect.statut}</div>
+                    
+                    <div class="prospect-details">
+                        <div class="prospect-detail">
+                            <span class="detail-label">📞 Tél:</span>
+                            <span>${prospect.telephone || 'Non renseigné'}</span>
+                        </div>
+                        <div class="prospect-detail">
+                            <span class="detail-label">📧 Email:</span>
+                            <span>${prospect.email || 'Non renseigné'}</span>
+                        </div>
+                        <div class="prospect-detail">
+                            <span class="detail-label">📍 Ville:</span>
+                            <span>${prospect.ville || 'Non renseignée'}</span>
+                        </div>
+                        ${prospect.notes ? `<div class="prospect-detail"><span class="detail-label">📝 Notes:</span><span>${prospect.notes}</span></div>` : ''}
+                    </div>
+                    
+                    <div class="prospect-actions">
+                        <button class="btn btn-primary btn-sm" onclick="openProspectModal(${prospect.id})">👁️ Voir Détails</button>
+                        <button class="btn btn-outline btn-sm" onclick="openNewCallModal(${prospect.id})">📞 Appeler</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('prospects-list').innerHTML = prospectsHtml || '<div class="card"><div class="card-body">Aucun prospect trouvé</div></div>';
+        }
+
+        function searchProspects() {
+            loadProspects();
+        }
+
+        function filterProspects(status = null) {
+            if (status && status !== 'all') {
+                document.getElementById('status-filter').value = status;
+                showTab('prospects');
+            }
+            loadProspects();
+        }
+
+        function openNewProspectModal() {
+            currentProspectId = null;
+            document.getElementById('prospect-modal-title').textContent = 'Nouveau Prospect';
+            document.getElementById('delete-prospect-btn').style.display = 'none';
+            document.getElementById('prospect-calls').style.display = 'none';
+            
+            // Reset form
+            document.getElementById('prospect-form').reset();
+            clearErrors();
+            
+            openProspectModal();
+        }
+
+        function openProspectModal(prospectId = null) {
+            if (prospectId) {
+                currentProspectId = prospectId;
+                const prospect = prospects.find(p => p.id === prospectId);
+                if (prospect) {
+                    document.getElementById('prospect-modal-title').textContent = `${prospect.prenom} ${prospect.nom}`;
+                    document.getElementById('delete-prospect-btn').style.display = 'inline-flex';
+                    document.getElementById('prospect-calls').style.display = 'block';
+                    
+                    // Fill form
+                    document.getElementById('prospect-nom').value = prospect.nom;
+                    document.getElementById('prospect-prenom').value = prospect.prenom;
+                    document.getElementById('prospect-specialite').value = prospect.specialite;
+                    document.getElementById('prospect-telephone').value = prospect.telephone || '';
+                    document.getElementById('prospect-email').value = prospect.email || '';
+                    document.getElementById('prospect-ville').value = prospect.ville || '';
+                    document.getElementById('prospect-priorite').value = prospect.priorite;
+                    document.getElementById('prospect-statut').value = prospect.statut;
+                    document.getElementById('prospect-notes').value = prospect.notes || '';
+                    
+                    // Load associated calls
+                    loadProspectCalls(prospectId);
+                }
+            }
+            
+            document.getElementById('prospect-modal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProspectModal() {
+            document.getElementById('prospect-modal').classList.remove('show');
+            document.body.style.overflow = 'auto';
+            currentProspectId = null;
+            clearErrors();
+        }
+
+        function loadProspectCalls(prospectId) {
+            const prospectCalls = calls.filter(c => c.prospectId === prospectId);
+            const callsHtml = prospectCalls.map(call => `
+                <div class="call-item" style="margin-bottom: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 6px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <strong>${formatDateTime(call.date)}</strong>
+                        <button class="btn btn-outline btn-sm" onclick="openCallModal(${call.id})">✏️ Éditer</button>
+                    </div>
+                    <div style="font-size: 0.9rem; color: #6c757d;">
+                        <div>Résultat: <strong>${call.resultat}</strong></div>
+                        <div>Durée: ${call.duree || 0} min</div>
+                        ${call.notes ? `<div>Notes: ${call.notes}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('prospect-calls-list').innerHTML = callsHtml || '<div style="color: #6c757d; font-style: italic;">Aucun appel enregistré</div>';
+        }
+
+        function handleProspectSave(e) {
+            e.preventDefault();
+            
+            if (!validateProspectForm()) {
+                return;
+            }
+            
+            const prospectData = {
+                nom: document.getElementById('prospect-nom').value.trim(),
+                prenom: document.getElementById('prospect-prenom').value.trim(),
+                specialite: document.getElementById('prospect-specialite').value,
+                telephone: document.getElementById('prospect-telephone').value.trim(),
+                email: document.getElementById('prospect-email').value.trim(),
+                ville: document.getElementById('prospect-ville').value.trim(),
+                priorite: document.getElementById('prospect-priorite').value,
+                statut: document.getElementById('prospect-statut').value,
+                notes: document.getElementById('prospect-notes').value.trim(),
+                modified: new Date().toISOString()
+            };
+            
+            if (currentProspectId) {
+                // Update existing prospect
+                const index = prospects.findIndex(p => p.id === currentProspectId);
+                if (index !== -1) {
+                    prospects[index] = { ...prospects[index], ...prospectData };
+                    showToast('Prospect mis à jour avec succès!', 'success');
+                }
+            } else {
+                // Create new prospect
+                const newProspect = {
+                    id: generateId(),
+                    ...prospectData,
+                    created: new Date().toISOString()
+                };
+                prospects.push(newProspect);
+                showToast('Nouveau prospect créé avec succès!', 'success');
+            }
+            
+            saveData();
+            loadProspects();
+            updateDashboard();
+            updateRecentActivity();
+            closeProspectModal();
+        }
+
+        function validateProspectForm() {
+            clearErrors();
+            let isValid = true;
+            
+            const nom = document.getElementById('prospect-nom').value.trim();
+            const prenom = document.getElementById('prospect-prenom').value.trim();
+            const specialite = document.getElementById('prospect-specialite').value;
+            const email = document.getElementById('prospect-email').value.trim();
+            const telephone = document.getElementById('prospect-telephone').value.trim();
+            
+            if (!nom) {
+                showError('nom-error', 'Le nom est requis');
+                isValid = false;
+            }
+            
+            if (!prenom) {
+                showError('prenom-error', 'Le prénom est requis');
+                isValid = false;
+            }
+            
+            if (!specialite) {
+                showError('specialite-error', 'La spécialité est requise');
+                isValid = false;
+            }
+            
+            if (email && !isValidEmail(email)) {
+                showError('email-error', 'Format d\'email invalide');
+                isValid = false;
+            }
+            
+            if (telephone && !isValidPhone(telephone)) {
+                showError('telephone-error', 'Format de téléphone invalide');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        function deleteProspect() {
+            if (!currentProspectId) return;
+            
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce prospect ? Cette action est irréversible.')) {
+                // Remove prospect
+                prospects = prospects.filter(p => p.id !== currentProspectId);
+                
+                // Remove associated calls
+                calls = calls.filter(c => c.prospectId !== currentProspectId);
+                
+                saveData();
+                loadProspects();
+                loadCalls();
+                updateDashboard();
+                updateRecentActivity();
+                closeProspectModal();
+                showToast('Prospect supprimé avec succès', 'success');
+            }
+        }
+
+        // Call Functions
+        function loadCalls() {
+            const searchTerm = document.getElementById('call-search').value.toLowerCase();
+            const resultFilter = document.getElementById('result-filter').value;
+            
+            let filteredCalls = calls.filter(call => {
+                const prospect = prospects.find(p => p.id === call.prospectId);
+                const prospectName = prospect ? `${prospect.prenom} ${prospect.nom}`.toLowerCase() : '';
+                
+                const matchesSearch = !searchTerm || 
+                    prospectName.includes(searchTerm) ||
+                    call.notes.toLowerCase().includes(searchTerm);
+                    
+                const matchesResult = resultFilter === 'all' || 
+                    call.resultat.toLowerCase().replace(/[\s']/g, '-') === resultFilter;
+                
+                return matchesSearch && matchesResult;
+            });
+            
+            const callsHtml = filteredCalls.map(call => {
+                const prospect = prospects.find(p => p.id === call.prospectId);
+                const prospectName = prospect ? `${prospect.prenom} ${prospect.nom}` : 'Prospect supprimé';
+                
+                return `
+                    <div class="call-item">
+                        <div class="call-header">
+                            <div>
+                                <div class="call-prospect" onclick="${prospect ? `openProspectModal(${prospect.id})` : ''}">${prospectName}</div>
+                                <div class="call-date">${formatDateTime(call.date)}</div>
+                            </div>
+                            <div class="status-badge status-${call.resultat.toLowerCase().replace(/[\s']/g, '-')}">${call.resultat}</div>
+                        </div>
+                        
+                        <div class="call-details">
+                            <div class="call-detail">
+                                <span class="call-detail-label">Durée</span>
+                                <span>${call.duree || 0} minutes</span>
+                            </div>
+                            <div class="call-detail">
+                                <span class="call-detail-label">Niveau d'intérêt</span>
+                                <span>${call.niveau || 'Non spécifié'}</span>
+                            </div>
+                            ${call.notes ? `<div class="call-detail"><span class="call-detail-label">Notes</span><span>${call.notes}</span></div>` : ''}
+                        </div>
+                        
+                        <div class="call-actions">
+                            <button class="btn btn-primary btn-sm" onclick="openCallModal(${call.id})">✏️ Éditer</button>
+                            ${prospect ? `<button class="btn btn-outline btn-sm" onclick="openProspectModal(${prospect.id})">👁️ Voir Prospect</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('calls-list').innerHTML = callsHtml || '<div class="card"><div class="card-body">Aucun appel trouvé</div></div>';
+        }
+
+        function searchCalls() {
+            loadCalls();
+        }
+
+        function filterCalls() {
+            loadCalls();
+        }
+
+        function showCallsToday() {
+            const today = new Date().toDateString();
+            document.getElementById('result-filter').value = 'all';
+            document.getElementById('call-search').value = '';
+            showTab('calls');
+            
+            // Filter to show only today's calls
+            setTimeout(() => {
+                const todayCalls = calls.filter(c => new Date(c.date).toDateString() === today);
+                const callsHtml = todayCalls.map(call => {
+                    const prospect = prospects.find(p => p.id === call.prospectId);
+                    const prospectName = prospect ? `${prospect.prenom} ${prospect.nom}` : 'Prospect supprimé';
+                    
+                    return `
+                        <div class="call-item">
+                            <div class="call-header">
+                                <div>
+                                    <div class="call-prospect" onclick="${prospect ? `openProspectModal(${prospect.id})` : ''}">${prospectName}</div>
+                                    <div class="call-date">${formatDateTime(call.date)}</div>
+                                </div>
+                                <div class="status-badge status-${call.resultat.toLowerCase().replace(/[\s']/g, '-')}">${call.resultat}</div>
+                            </div>
+                            
+                            <div class="call-details">
+                                <div class="call-detail">
+                                    <span class="call-detail-label">Durée</span>
+                                    <span>${call.duree || 0} minutes</span>
+                                </div>
+                                <div class="call-detail">
+                                    <span class="call-detail-label">Niveau d'intérêt</span>
+                                    <span>${call.niveau || 'Non spécifié'}</span>
+                                </div>
+                                ${call.notes ? `<div class="call-detail"><span class="call-detail-label">Notes</span><span>${call.notes}</span></div>` : ''}
+                            </div>
+                            
+                            <div class="call-actions">
+                                <button class="btn btn-primary btn-sm" onclick="openCallModal(${call.id})">✏️ Éditer</button>
+                                ${prospect ? `<button class="btn btn-outline btn-sm" onclick="openProspectModal(${prospect.id})">👁️ Voir Prospect</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                document.getElementById('calls-list').innerHTML = callsHtml || '<div class="card"><div class="card-body">Aucun appel aujourd\'hui</div></div>';
+            }, 100);
+        }
+
+        function openNewCallModal(prospectId = null) {
+            currentCallId = null;
+            document.getElementById('call-modal-title').textContent = 'Nouvel Appel';
+            document.getElementById('delete-call-btn').style.display = 'none';
+            
+            // Reset form
+            document.getElementById('call-form').reset();
+            clearCallErrors();
+            
+            // Set default date to now
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('call-date').value = now.toISOString().slice(0, 16);
+            
+            // Populate prospect dropdown
+            populateProspectDropdown(prospectId);
+            
+            openCallModal();
+        }
+
+        function openCallModal(callId = null) {
+            if (callId) {
+                currentCallId = callId;
+                const call = calls.find(c => c.id === callId);
+                if (call) {
+                    document.getElementById('call-modal-title').textContent = 'Éditer l\'Appel';
+                    document.getElementById('delete-call-btn').style.display = 'inline-flex';
+                    
+                    // Fill form
+                    populateProspectDropdown(call.prospectId);
+                    document.getElementById('call-prospect').value = call.prospectId;
+                    
+                    const date = new Date(call.date);
+                    date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+                    document.getElementById('call-date').value = date.toISOString().slice(0, 16);
+                    
+                    document.getElementById('call-duree').value = call.duree || '';
+                    document.getElementById('call-resultat').value = call.resultat;
+                    document.getElementById('call-niveau').value = call.niveau || 'Non applicable';
+                    document.getElementById('call-notes').value = call.notes || '';
+                }
+            } else {
+                populateProspectDropdown();
+            }
+            
+            document.getElementById('call-modal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCallModal() {
+            document.getElementById('call-modal').classList.remove('show');
+            document.body.style.overflow = 'auto';
+            currentCallId = null;
+            clearCallErrors();
+        }
+
+        function populateProspectDropdown(selectedProspectId = null) {
+            const dropdown = document.getElementById('call-prospect');
+            const options = ['<option value="">Sélectionner un prospect</option>'];
+            
+            prospects.forEach(prospect => {
+                const selected = selectedProspectId === prospect.id ? 'selected' : '';
+                options.push(`<option value="${prospect.id}" ${selected}>${prospect.prenom} ${prospect.nom} (${prospect.specialite})</option>`);
+            });
+            
+            dropdown.innerHTML = options.join('');
+        }
+
+        function handleCallSave(e) {
+            e.preventDefault();
+            
+            if (!validateCallForm()) {
+                return;
+            }
+            
+            const callData = {
+                prospectId: parseInt(document.getElementById('call-prospect').value),
+                date: document.getElementById('call-date').value,
+                duree: parseInt(document.getElementById('call-duree').value) || 0,
+                resultat: document.getElementById('call-resultat').value,
+                niveau: document.getElementById('call-niveau').value,
+                notes: document.getElementById('call-notes').value.trim()
+            };
+            
+            if (currentCallId) {
+                // Update existing call
+                const index = calls.findIndex(c => c.id === currentCallId);
+                if (index !== -1) {
+                    calls[index] = { ...calls[index], ...callData };
+                    showToast('Appel mis à jour avec succès!', 'success');
+                }
+            } else {
+                // Create new call
+                const newCall = {
+                    id: generateId(),
+                    ...callData
+                };
+                calls.push(newCall);
+                showToast('Nouvel appel enregistré avec succès!', 'success');
+            }
+            
+            saveData();
+            loadCalls();
+            updateDashboard();
+            updateRecentActivity();
+            closeCallModal();
+        }
+
+        function validateCallForm() {
+            clearCallErrors();
+            let isValid = true;
+            
+            const prospectId = document.getElementById('call-prospect').value;
+            const date = document.getElementById('call-date').value;
+            
+            if (!prospectId) {
+                showError('call-prospect-error', 'Veuillez sélectionner un prospect');
+                isValid = false;
+            }
+            
+            if (!date) {
+                showError('call-date-error', 'La date et l\'heure sont requises');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        function deleteCall() {
+            if (!currentCallId) return;
+            
+            if (confirm('Êtes-vous sûr de vouloir supprimer cet appel ? Cette action est irréversible.')) {
+                calls = calls.filter(c => c.id !== currentCallId);
+                
+                saveData();
+                loadCalls();
+                updateDashboard();
+                updateRecentActivity();
+                closeCallModal();
+                showToast('Appel supprimé avec succès', 'success');
+            }
+        }
+
+        // Reminders Functions
+        function loadReminders() {
+            const remindersHtml = prospects
+                .filter(p => p.statut === 'À rappeler')
+                .map(prospect => {
+                    const lastCall = calls
+                        .filter(c => c.prospectId === prospect.id)
+                        .sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+                    
+                    const lastCallDate = lastCall ? formatDate(lastCall.date) : 'Jamais appelé';
+                    
+                    return `
+                        <div class="prospect-card">
+                            <div class="prospect-header">
+                                <div>
+                                    <div class="prospect-name">${prospect.prenom} ${prospect.nom}</div>
+                                    <div class="prospect-specialty">${prospect.specialite}</div>
+                                </div>
+                                <div class="priority-badge priority-${prospect.priorite.toLowerCase()}">${prospect.priorite}</div>
+                            </div>
+                            
+                            <div class="prospect-details">
+                                <div class="prospect-detail">
+                                    <span class="detail-label">📞 Tél:</span>
+                                    <span>${prospect.telephone || 'Non renseigné'}</span>
+                                </div>
+                                <div class="prospect-detail">
+                                    <span class="detail-label">📅 Dernier appel:</span>
+                                    <span>${lastCallDate}</span>
+                                </div>
+                                ${prospect.notes ? `<div class="prospect-detail"><span class="detail-label">📝 Notes:</span><span>${prospect.notes}</span></div>` : ''}
+                            </div>
+                            
+                            <div class="prospect-actions">
+                                <button class="btn btn-primary btn-sm" onclick="openNewCallModal(${prospect.id})">📞 Appeler Maintenant</button>
+                                <button class="btn btn-outline btn-sm" onclick="openProspectModal(${prospect.id})">👁️ Détails</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            
+            document.getElementById('reminders-list').innerHTML = remindersHtml || '<div style="text-align: center; color: #6c757d; padding: 2rem;">Aucun rappel programmé</div>';
+        }
+
+        // Utility Functions
+        function formatDateTime(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('fr-FR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('fr-FR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        function isValidPhone(phone) {
+            const phoneRegex = /^(?:\+33|0)[1-9](?:[0-9]{8})$/;
+            return phoneRegex.test(phone.replace(/[\s.-]/g, ''));
+        }
+
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            if (errorElement) {
+                errorElement.textContent = message;
+            }
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error-text').forEach(el => {
+                el.textContent = '';
+            });
+        }
+
+        function clearCallErrors() {
+            const callErrors = ['call-prospect-error', 'call-date-error'];
+            callErrors.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.textContent = '';
+                }
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const messageElement = document.getElementById('toast-message');
+            
+            toast.className = `toast toast-${type}`;
+            messageElement.textContent = message;
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
